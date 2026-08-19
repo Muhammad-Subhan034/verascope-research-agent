@@ -1,26 +1,105 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Verascope token system — a research desk at night: deep navy terminal,
+     cyan for verified claims, amber for anything that couldn't be confirmed. */
+  --void: #0e1420;
+  --void-raised: #161f30;
+  --paper: #e8ecf3;
+  --dim: #7c8aa3;
+  --verified: #34c9c0;
+  --verified-soft: #123330;
+  --unverified: #e0a336;
+  --unverified-soft: #3a2c15;
+  --contradicted: #e0637a;
+  --contradicted-soft: #3a1a22;
+
+  --ease: cubic-bezier(0.16, 0.8, 0.24, 1);
+
+  --font-display: var(--font-sora);
+  --font-body: var(--font-inter);
+  --font-mono: var(--font-ubuntu-mono);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-void: var(--void);
+  --color-void-raised: var(--void-raised);
+  --color-paper: var(--paper);
+  --color-dim: var(--dim);
+  --color-verified: var(--verified);
+  --color-verified-soft: var(--verified-soft);
+  --color-unverified: var(--unverified);
+  --color-unverified-soft: var(--unverified-soft);
+  --color-contradicted: var(--contradicted);
+  --color-contradicted-soft: var(--contradicted-soft);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--void);
+  color: var(--paper);
+  font-family: var(--font-body);
+}
+
+::selection {
+  background: var(--verified);
+  color: var(--void);
+}
+
+:focus-visible {
+  outline: 2px solid var(--verified);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+.mask i {
+  display: inline-block;
+  font-style: normal;
+}
+
+.reveal {
+  opacity: 1;
+}
+
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  z-index: 60;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mask i {
+    transform: none !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
