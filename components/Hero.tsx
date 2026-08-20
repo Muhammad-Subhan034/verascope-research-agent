@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import Link from "next/link";
 import AgentTrace from "./AgentTrace";
+import EvidenceField from "./EvidenceField";
 
 export default function Hero() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -45,7 +46,10 @@ export default function Hero() {
   }, []);
 
   return (
-    <section ref={rootRef} className="mx-auto max-w-6xl px-6 pb-20 pt-16 md:pt-24">
+    <section ref={rootRef} className="relative overflow-hidden">
+      <EvidenceField />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-void" />
+      <div className="relative mx-auto max-w-6xl px-6 pb-20 pt-16 md:pt-24">
       <div className="grid items-center gap-16 md:grid-cols-[1.1fr_0.9fr]">
         <div>
           <p
@@ -72,13 +76,15 @@ export default function Hero() {
           <div data-hero-fade className="mt-9 flex flex-wrap items-center gap-4">
             <Link
               href="/research"
-              className="rounded-sm bg-verified px-6 py-3 font-mono text-[13px] uppercase tracking-wide text-void transition-transform hover:-translate-y-0.5"
+              data-cursor-hover
+              className="rounded-sm bg-verified px-6 py-3 font-mono text-[13px] uppercase tracking-wide text-void transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_0_32px_-8px_var(--verified)]"
             >
               Ask a question →
             </Link>
             <Link
               href="/methodology"
-              className="rounded-sm border border-paper/20 px-6 py-3 font-mono text-[13px] uppercase tracking-wide text-paper transition-colors hover:bg-void-raised"
+              data-cursor-hover
+              className="rounded-sm border border-paper/20 px-6 py-3 font-mono text-[13px] uppercase tracking-wide text-paper transition-[background-color,border-color] duration-300 hover:border-verified/40 hover:bg-void-raised"
             >
               How it verifies
             </Link>
@@ -87,6 +93,7 @@ export default function Hero() {
         <div className="flex justify-center md:justify-end">
           <AgentTrace />
         </div>
+      </div>
       </div>
     </section>
   );

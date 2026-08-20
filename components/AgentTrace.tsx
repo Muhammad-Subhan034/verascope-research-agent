@@ -54,7 +54,7 @@ export default function AgentTrace() {
   }, []);
 
   return (
-    <div className="w-full max-w-sm rounded-sm border border-paper/12 bg-void-raised p-6">
+    <div className="agent-card-glow w-full max-w-sm rounded-sm border border-paper/12 bg-void-raised p-6">
       <p className="font-mono text-[11px] uppercase tracking-widest text-dim">
         Query — &ldquo;When was the Eiffel Tower built?&rdquo;
       </p>

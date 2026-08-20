@@ -4,6 +4,8 @@ import "./globals.css";
 import SmoothScrollProvider from "@/components/SmoothScrollProvider";
 import GrainOverlay from "@/components/GrainOverlay";
 import Nav from "@/components/Nav";
+import ScrollProgress from "@/components/ScrollProgress";
+import CursorTrail from "@/components/CursorTrail";
 
 const sora = Sora({
   variable: "--font-sora",
@@ -35,6 +37,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-void text-paper font-body antialiased">
         <SmoothScrollProvider>
           <GrainOverlay />
+          <ScrollProgress />
+          <CursorTrail />
           <Nav />
           {children}
         </SmoothScrollProvider>

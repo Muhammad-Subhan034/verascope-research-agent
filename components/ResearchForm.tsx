@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
 
 type Claim = { text: string; sourceIndex: number; entailmentScore: number | null };
 type Source = { title: string; url: string; extract: string };
@@ -30,6 +31,39 @@ export default function ResearchForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [run, setRun] = useState<Run | null>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+
+  // Every successful ask() clears `run` to null and then repopulates it, so
+  // this effect re-fires — and the results panel remounts fresh — on every
+  // single run, including regenerations of the same question.
+  useEffect(() => {
+    const el = resultsRef.current;
+    if (!el || !run) return;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) return; // CSS default is already the fully-visible end state
+
+    const cards = el.querySelectorAll<HTMLElement>("[data-result-card]");
+    gsap.set(cards, { opacity: 0, y: 22 });
+
+    const tl = gsap.to(cards, {
+      opacity: 1,
+      y: 0,
+      duration: 0.7,
+      ease: "power3.out",
+      stagger: 0.12,
+      delay: 0.05,
+    });
+
+    const failsafe = window.setTimeout(() => {
+      if (tl.progress() < 1) tl.progress(1);
+    }, 3000);
+
+    return () => {
+      window.clearTimeout(failsafe);
+      tl.kill();
+    };
+  }, [run]);
 
   async function ask(q: string) {
     setBusy(true);
@@ -70,11 +104,13 @@ export default function ResearchForm() {
           <button
             type="submit"
             disabled={busy || !question.trim()}
-            className="rounded-sm bg-verified px-5 py-2.5 font-mono text-[13px] uppercase tracking-wide text-void disabled:opacity-40"
+            data-cursor-hover
+            className="rounded-sm bg-verified px-5 py-2.5 font-mono text-[13px] uppercase tracking-wide text-void transition-shadow duration-300 disabled:opacity-40 enabled:hover:shadow-[0_0_28px_-8px_var(--verified)]"
           >
             {busy ? "Researching…" : "Ask"}
           </button>
         </form>
+        {busy && <div className="scan-bar mt-3 h-0.5 overflow-hidden rounded-full bg-paper/10" aria-hidden="true" />}
         <div className="mt-3 flex flex-wrap gap-2">
           {SAMPLE_QUESTIONS.map((q) => (
             <button
@@ -83,7 +119,8 @@ export default function ResearchForm() {
                 setQuestion(q);
                 ask(q);
               }}
-              className="rounded-full border border-dashed border-paper/20 px-3 py-1 text-xs text-dim hover:border-paper/40"
+              data-cursor-hover
+              className="rounded-full border border-dashed border-paper/20 px-3 py-1 text-xs text-dim transition-colors hover:border-verified/50 hover:text-paper"
             >
               {q}
             </button>
@@ -93,15 +130,16 @@ export default function ResearchForm() {
       </div>
 
       {run && (
-        <div className="mt-8 space-y-6">
-          <div className="rounded-sm border border-paper/12 bg-void-raised p-6">
+        <div ref={resultsRef} className="mt-8 space-y-6">
+          <div data-result-card className="rounded-sm border border-paper/12 bg-void-raised p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="font-mono text-[11px] uppercase tracking-wide text-dim">
                 Faithfulness score
               </p>
               <button
                 onClick={() => ask(run.question)}
-                className="rounded-sm border border-paper/20 px-3 py-1 font-mono text-[11px] uppercase tracking-wide text-paper hover:bg-void"
+                data-cursor-hover
+                className="rounded-sm border border-paper/20 px-3 py-1 font-mono text-[11px] uppercase tracking-wide text-paper transition-colors duration-300 hover:border-verified/50 hover:bg-void"
               >
                 Regenerate
               </button>
@@ -117,7 +155,7 @@ export default function ResearchForm() {
             )}
           </div>
 
-          <div className="rounded-sm border border-paper/12 bg-void-raised p-6">
+          <div data-result-card className="rounded-sm border border-paper/12 bg-void-raised p-6">
             <h2 className="font-display text-xl font-semibold text-paper">Report</h2>
             <ul className="mt-4 space-y-3">
               {run.claims.map((claim, i) => (
@@ -143,7 +181,7 @@ export default function ResearchForm() {
             </ul>
           </div>
 
-          <div className="rounded-sm border border-paper/12 bg-void-raised p-6">
+          <div data-result-card className="rounded-sm border border-paper/12 bg-void-raised p-6">
             <h2 className="font-display text-xl font-semibold text-paper">Sources</h2>
             <ul className="mt-4 space-y-3">
               {run.sources.map((s, i) => (

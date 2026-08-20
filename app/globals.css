@@ -88,6 +88,43 @@ body {
   z-index: 60;
 }
 
+/* A slow ambient breathing glow on the AgentTrace card — the agent is
+   always quietly "on", even before a scroll-triggered animation fires. */
+@keyframes verascope-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(52, 201, 192, 0);
+  }
+  50% {
+    box-shadow: 0 0 44px -10px rgba(52, 201, 192, 0.35);
+  }
+}
+.agent-card-glow {
+  animation: verascope-breathe 4.5s ease-in-out infinite;
+}
+
+/* A verification "scan" sweep shown while a research run is in flight. */
+@keyframes verascope-scan {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+.scan-bar {
+  position: relative;
+  overflow: hidden;
+}
+.scan-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--verified), transparent);
+  animation: verascope-scan 1.3s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mask i {
     transform: none !important;
