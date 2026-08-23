@@ -1,18 +1,26 @@
+import { hfFetch } from "@/lib/hfPool";
+
 const HF_ROUTER_URL = "https://router.huggingface.co/v1/chat/completions";
 const DEFAULT_MODEL = process.env.HF_CHAT_MODEL || "meta-llama/Llama-3.1-8B-Instruct:novita";
 const NLI_MODEL = process.env.HF_NLI_MODEL || "facebook/bart-large-mnli";
+
+/** Set whenever an HF call fails after exhausting every token in the pool —
+ *  lets a caller distinguish "every account's shared credit is empty" from
+ *  a genuine content/parsing problem. */
+export type HfFailureReason = "credits" | "error" | null;
+let lastFailureReason: HfFailureReason = null;
+export function getLastHfFailureReason(): HfFailureReason {
+  return lastFailureReason;
+}
 
 export async function hfChat(
   messages: { role: "system" | "user" | "assistant"; content: string }[],
   opts: { maxTokens?: number; temperature?: number; model?: string } = {}
 ): Promise<string | null> {
-  const token = process.env.HUGGINGFACE_API_TOKEN;
-  if (!token) return null;
-
   try {
-    const res = await fetch(HF_ROUTER_URL, {
+    const res = await hfFetch(HF_ROUTER_URL, {
       method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model: opts.model || DEFAULT_MODEL,
         messages,
@@ -23,12 +31,15 @@ export async function hfChat(
     });
     if (!res.ok) {
       console.error("HF router error", res.status, await res.text());
+      lastFailureReason = res.status === 402 ? "credits" : "error";
       return null;
     }
     const data = await res.json();
+    lastFailureReason = null;
     return data?.choices?.[0]?.message?.content?.trim() ?? null;
   } catch (err) {
     console.error("HF router call failed", err);
+    lastFailureReason = "error";
     return null;
   }
 }
@@ -43,13 +54,10 @@ export async function hfChat(
  * building the pipeline around it — see project memory.
  */
 export async function nliEntailment(premise: string, hypothesis: string): Promise<number | null> {
-  const token = process.env.HUGGINGFACE_API_TOKEN;
-  if (!token) return null;
-
   try {
-    const res = await fetch(`https://router.huggingface.co/hf-inference/models/${NLI_MODEL}`, {
+    const res = await hfFetch(`https://router.huggingface.co/hf-inference/models/${NLI_MODEL}`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         inputs: premise,
         parameters: {
